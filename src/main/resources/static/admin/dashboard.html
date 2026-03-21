@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-width=1.0">
+    <title>운영진 관리 모드 - 빙고 이벤트</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        .admin-header { background-color: #e74c3c; color: white; padding: 15px; text-align: center; border-radius: 8px; margin-bottom: 20px; }
+        .admin-header h1 { font-size: 24px; margin: 0; }
+        .admin-clickable:hover { transform: scale(0.95); opacity: 0.8; box-shadow: inset 0 0 10px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+<div class="admin-header">
+    <h1>🚨 운영진 관리 모드 🚨</h1>
+    <p style="font-size: 14px; margin-top: 5px;">빙고 칸을 클릭하면 즉시 완료/미완료 상태가 변경됩니다.</p>
+</div>
+
+<div class="dashboard" id="dashboard"></div>
+
+<div id="modal-overlay" class="hidden">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal()">✖</button>
+        <h2 id="modal-title">조 이름</h2>
+
+        <div class="bingo-stats">
+            <span id="modal-bingo-count" style="color: #e67e22;">🔥 빙고: 0줄</span>
+            <span id="modal-progress" style="color: #3498db;">🚀 진행률: 0%</span>
+            <span id="modal-score" style="color: #e74c3c;">💯 총점: 0점</span>
+        </div>
+
+        <div id="bingo-board" class="bingo-board"></div>
+    </div>
+</div>
+
+<script src="admin_app.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+HELP.md
+# Java & Gradle
+# -----------------------
+.gradle/
+!**/src/main/resources/*.jar
+!**/src/test/resources/*.jar
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+src/main/resources/*.txt
+.idea/
+.settings/
+.vscode/
+
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+
+# Operating System
+# -----------------------
+.DS_Store
+Thumbs.db
+
+# Database & Runtime Data (중요!)
+# -----------------------
+# 로컬 테스트용 DB 파일이 깃허브에 올라가지 않게 합니다.
+*.db
+*.db-journal
+*.sqlite
+
+# 로그 파일
+# -----------------------
+*.log
+
+# 빌드 결과물 (JAR)
+# -----------------------
+*.jar
+*.war

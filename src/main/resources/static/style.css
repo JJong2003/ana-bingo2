@@ -1,0 +1,111 @@
+/* 기본 초기화 */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; background-color: #e0e0e0; color: #333; padding: 20px; }
+
+/* 헤더 */
+.header { text-align: center; margin-bottom: 30px; }
+.header h1 { color: #2c3e50; font-size: 32px; font-weight: bold; }
+.header p { color: #7f8c8d; margin-top: 5px; font-size: 16px;}
+
+/* 대시보드 (조별 카드 그리드) */
+.dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+.team-card { background: rgba(255, 255, 255, 0.8); padding: 25px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; text-align: center; border: 1px solid rgba(255, 255, 255, 0.3); backdrop-filter: blur(5px);}
+.team-card:hover { transform: translateY(-5px); box-shadow: 0 8px 15px rgba(0,0,0,0.15); }
+.team-card h3 { margin-bottom: 15px; color: #34495e; font-size: 24px; font-weight: bold;}
+.team-card .stats { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 16px; margin-bottom: 20px; }
+.team-card .stats p { display: flex; align-items: center; gap: 5px;}
+.team-card .stats strong { font-size: 18px; }
+
+/* 프로그레스 바 */
+.progress-bar-bg { background-color: #d0d0d0; border-radius: 10px; height: 12px; width: 100%; overflow: hidden; border: 1px solid rgba(0,0,0,0.05);}
+.progress-bar-fill { background: linear-gradient(90deg, #3498db, #2980b9); height: 100%; transition: width 0.5s ease; border-radius: 10px; }
+
+/* 모달(팝업) 배경 */
+#modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(3px);}
+#modal-overlay.hidden { display: none; }
+
+/* 모달 내부 컨텐츠 */
+.modal-content { background: white; padding: 20px; border-radius: 20px; width: 95%; max-width: 550px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.2);}
+.close-btn { position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 24px; cursor: pointer; color: #888; transition: color 0.2s;}
+.close-btn:hover { color: #e74c3c; }
+.modal-content h2 { text-align: center; margin-bottom: 15px; color: #2c3e50; font-size: 28px; font-weight: bold; padding-top: 10px;}
+.bingo-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-weight: bold; margin-bottom: 20px; color: #333; text-align: center; font-size: 15px; }
+
+/* 5x5 빙고판 Grid 설정 */
+.bingo-board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+
+/* 기본 빙고 칸 Flexbox 설정 - 텍스트 중앙 정렬 핵심! */
+.bingo-cell {
+    aspect-ratio: 1; /* 정사각형 유지 */
+    background-color: #f0f0f0;
+    border: 1px solid #c0c0c0;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px;
+    word-break: keep-all;
+    color: #333;
+    transition: all 0.3s ease;
+    cursor: default;
+    position: relative;
+    overflow: hidden; /* 텍스트가 칸 밖으로 나가는 것 방지 */
+}
+
+/* 칸 상태별 색상 및 효과 */
+.bingo-cell.completed { background-color: #2ecc71; color: white; border-color: #27ae60; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.bingo-cell.completed::after { content: "✓"; position: absolute; top: 5px; right: 5px; font-size: 14px; font-weight: bold; opacity: 0.7;}
+
+/* 비공개 미션 ('?') 스타일 - 기존 코드의 지저분한 겹침 현상 해결 */
+.bingo-cell.hidden-mission { background-color: #34495e; border-color: #2c3e50; cursor: help; }
+.bingo-cell.hidden-mission::before { content: "?"; font-size: 36px; font-weight: bold; color: #f1c40f; position: absolute; }
+.bingo-cell.hidden-mission span { visibility: hidden; } /* 실제 텍스트는 숨김 처리 */
+
+/* 운영진 전용 페이지로 몰래 가는 버튼 스타일 */
+.admin-link { position: fixed; bottom: 15px; right: 15px; font-size: 12px; color: #888; text-decoration: none; opacity: 0.5; transition: opacity 0.2s;}
+.admin-link:hover { opacity: 1; }
+
+/* 모바일 화면 최적화 */
+@media (max-width: 600px) {
+    body { padding: 10px; }
+    .header h1 { font-size: 26px; }
+    .team-card { padding: 20px; }
+    .team-card h3 { font-size: 20px; }
+    .team-card .stats { font-size: 14px; gap: 5px;}
+    .modal-content { padding: 15px; border-radius: 15px; }
+    .bingo-stats { font-size: 13px; gap: 5px;}
+    .modal-content h2 { font-size: 24px; padding-top: 5px;}
+    .close-btn { top: 15px; right: 15px; font-size: 20px;}
+    .bingo-board { gap: 4px; }
+    .bingo-cell { font-size: 10px; padding: 3px;}
+    .bingo-cell.hidden-mission::before { font-size: 28px; }
+}
+
+
+/* 🏆 1등 조 하이라이트 효과 (황금색 테두리와 빛 번짐) */
+.team-card.first-place {
+    border: 2px solid #f1c40f;
+    box-shadow: 0 0 15px rgba(241, 196, 15, 0.4);
+    transform: scale(1.03); /* 다른 카드보다 아주 살짝 튀어나오게 */
+    position: relative;
+    z-index: 10;
+}
+
+/* 카드 상단에 '👑 1등' 뱃지 달기 */
+.team-card.first-place::before {
+    content: "👑 1등";
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #f1c40f;
+    color: #fff;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}

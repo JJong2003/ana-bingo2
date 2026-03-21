@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-width=1.0">
+    <title>운영진 로그인 - 빙고 이벤트</title>
+    <link rel="stylesheet" href="../style.css"> <style>
+    .login-container { max-width: 350px; margin: 100px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; }
+    .login-container h2 { margin-bottom: 20px; color: #2c3e50; }
+    .login-container input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+    .login-container button { width: 100%; padding: 12px; background-color: #3498db; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; transition: 0.3s; }
+    .login-container button:hover { background-color: #2980b9; }
+</style>
+</head>
+<body>
+<div class="login-container">
+    <h2>🛠️ 운영진 로그인</h2>
+    <input type="password" id="password" placeholder="비밀번호를 입력하세요" onkeypress="if(event.keyCode==13) login()">
+    <button onclick="login()">로그인</button>
+    <p style="margin-top: 15px; font-size: 12px;"><a href="/" style="color: #7f8c8d; text-decoration: none;">돌아가기</a></p>
+</div>
+
+<script>
+    async function login() {
+        const password = document.getElementById('password').value;
+        if(!password) { alert('비밀번호를 입력하세요.'); return; }
+
+        try {
+            const response = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password: password })
+            });
+
+            if (response.ok) {
+                // 로그인 성공 시 어드민 대시보드로 이동
+                window.location.href = '/admin/dashboard.html';
+            } else {
+                alert('비밀번호가 틀렸습니다. (힌트: application.yaml 확인)');
+            }
+        } catch (error) {
+            console.error(error);
+            alert('서버 오류가 발생했습니다.');
+        }
+    }
+</script>
+</body>
+</html>

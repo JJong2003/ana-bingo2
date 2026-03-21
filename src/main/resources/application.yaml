@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: bingo2
+
+  datasource:
+    driver-class-name: org.sqlite.JDBC
+    # 프로젝트 최상단에 bingo.db 파일로 DB가 생성됨
+    url: jdbc:sqlite:bingo.db
+
+  jpa:
+    # Hibernate 6용 SQLite 방언 설정
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      # 서버 켤 때마다 엔티티에  맞춰서 테이블을 자동 생성/수정해줌
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+# 어드민 전용 비밀번호 세팅
+admin:
+  password: ${ADMIN_PASSWORD}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-width=1.0">
+    <title>ANA 멘토멘티 빙고 이벤트</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="header">
+    <h1>🏆 ANA 멘토멘티 빙고</h1>
+    <p>각 조 카드를 클릭하여 5x5 빙고판을 확인하세요!</p>
+</div>
+
+<div class="dashboard" id="dashboard">
+</div>
+
+<div id="modal-overlay" class="hidden">
+    <div class="modal-content">
+        <button class="close-btn" onclick="closeModal()">✖</button>
+        <h2 id="modal-title">조 이름</h2>
+
+        <div class="bingo-stats">
+            <span id="modal-bingo-count" style="color: #e67e22;">🔥 빙고: 0줄</span>
+            <span id="modal-progress" style="color: #3498db;">🚀 진행률: 0%</span>
+            <span id="modal-score" style="color: #27ae60;">💯 총점: 0점</span>
+        </div>
+
+        <div id="bingo-board" class="bingo-board">
+        </div>
+    </div>
+</div>
+
+<a href="/admin/login.html" class="admin-link">운영진 로그인</a>
+
+<script src="app.js"></script>
+</body>
+</html>

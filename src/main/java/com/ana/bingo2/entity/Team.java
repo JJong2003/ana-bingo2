@@ -5,6 +5,7 @@ import lombok.Getter;
 import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
+import jakarta.persistence.CascadeType;
 
 @Entity
 @Getter @Setter
@@ -19,4 +20,7 @@ public class Team {
 
     @OneToMany(mappedBy = "team", cascade = CascadeType.ALL)
     private List<BoardCell> cells = new ArrayList<>();
+
+    @OneToMany(mappedBy = "team", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<BonusHistory> bonusHistories = new ArrayList<>();
 }

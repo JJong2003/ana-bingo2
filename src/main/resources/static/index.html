@@ -12,26 +12,24 @@
     <p>각 조 카드를 클릭하여 5x5 빙고판을 확인하세요!</p>
 </div>
 
-<div class="dashboard" id="dashboard">
-</div>
+<div id="sudden-missions-container" class="sudden-board-container"></div>
+
+<div class="dashboard" id="dashboard"></div>
+
+<div id="closed-missions-container" class="closed-board-container"></div>
 
 <div id="modal-overlay" class="hidden">
     <div class="modal-content">
         <button class="close-btn" onclick="closeModal()">✖</button>
         <h2 id="modal-title">조 이름</h2>
-
         <div class="bingo-stats">
             <span id="modal-bingo-count" style="color: #e67e22;">🔥 빙고: 0줄</span>
             <span id="modal-progress" style="color: #3498db;">🚀 진행률: 0%</span>
             <span id="modal-score" style="color: #27ae60;">💯 총점: 0점</span>
         </div>
-
-        <div id="bingo-board" class="bingo-board">
-        </div>
+        <div id="bingo-board" class="bingo-board"></div>
     </div>
 </div>
-
-<a href="/admin/login.html" class="admin-link">운영진 로그인</a>
 
 <script src="app.js"></script>
 </body>

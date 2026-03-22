@@ -5,16 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-width=1.0">
     <title>운영진 관리 모드 - 빙고 이벤트</title>
     <link rel="stylesheet" href="../style.css">
-    <style>
-        .admin-header { background-color: #e74c3c; color: white; padding: 15px; text-align: center; border-radius: 8px; margin-bottom: 20px; }
-        .admin-header h1 { font-size: 24px; margin: 0; }
-        .admin-clickable:hover { transform: scale(0.95); opacity: 0.8; box-shadow: inset 0 0 10px rgba(0,0,0,0.2); }
-    </style>
 </head>
 <body>
 <div class="admin-header">
     <h1>🚨 운영진 관리 모드 🚨</h1>
-    <p style="font-size: 14px; margin-top: 5px;">빙고 칸을 클릭하면 즉시 완료/미완료 상태가 변경됩니다.</p>
+    <p>빙고 칸을 클릭하면 즉시 완료/미완료 상태가 변경됩니다.</p>
+    <div class="admin-nav">
+        <a href="dashboard.html" class="active">📊 현장 대시보드</a>
+        <a href="mission.html">📝 빙고 미션 관리</a>
+        <a href="sudden.html">⚡ 돌발 미션 관리</a>
+    </div>
+</div>
+
+<div class="admin-container">
+    <h2 class="section-title">⚙️ 조 관리 및 게임 세팅</h2>
+    <div class="control-panel">
+        <div class="control-card">
+            <h3>👥 참가 조 생성/추가</h3>
+            <input type="number" id="team-count" placeholder="예: 8" class="control-input-inline">
+            <button onclick="addTeams()" class="btn btn-blue">조 만들기</button>
+        </div>
+        <div class="control-card bg-yellow">
+            <h3>🎲 전 조 빙고판 셔플 & 배포</h3>
+            <p class="hint">(주의) 조와 25개 미션 세팅이 모두 끝난 후 최초 1회만 클릭하세요!</p>
+            <button onclick="distributeBoards()" class="btn btn-orange btn-full">🚀 각 조에 섞어서 배포하기</button>
+        </div>
+    </div>
 </div>
 
 <div class="dashboard" id="dashboard"></div>
@@ -23,17 +39,14 @@
     <div class="modal-content">
         <button class="close-btn" onclick="closeModal()">✖</button>
         <h2 id="modal-title">조 이름</h2>
-
         <div class="bingo-stats">
             <span id="modal-bingo-count" style="color: #e67e22;">🔥 빙고: 0줄</span>
             <span id="modal-progress" style="color: #3498db;">🚀 진행률: 0%</span>
             <span id="modal-score" style="color: #e74c3c;">💯 총점: 0점</span>
         </div>
-
         <div id="bingo-board" class="bingo-board"></div>
     </div>
 </div>
-
 <script src="admin_app.js"></script>
 </body>
 </html>

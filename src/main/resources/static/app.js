@@ -1,103 +1,181 @@
-let teamsData = []; // 서버에서 받아온 전체 조 데이터를 저장할 변수
+let teamsData = [];
 
-// 1. 페이지가 로드되면 서버에서 데이터를 가져옴
 window.onload = async () => {
-    await fetchTeamsData();
+    await fetchAllData();
+    // 10초마다 자동으로 데이터를 새로고침 (현장 실시간 반영)
+    setInterval(fetchAllData, 10000);
 };
 
-async function fetchTeamsData() {
+async function fetchAllData() {
     try {
-        const response = await fetch('/api/teams');
-        if (!response.ok) {
-            throw new Error('데이터 요청 실패');
+        const [teamsRes, suddenRes] = await Promise.all([
+            fetch('/api/teams'),
+            fetch('/api/sudden-missions')
+        ]);
+
+        if (teamsRes.ok) teamsData = await teamsRes.json();
+
+        let allSuddenMissions = [];
+        if (suddenRes.ok) allSuddenMissions = await suddenRes.json();
+
+        // 💡 현재 시간을 기준으로 진행 중(Active) / 마감(Closed) 미션 분류
+        const now = new Date();
+        const activeMissions = allSuddenMissions.filter(m => new Date(m.closeDateTime) > now);
+        const closedMissions = allSuddenMissions.filter(m => new Date(m.closeDateTime) <= now);
+
+        renderSuddenMissions(activeMissions); // 상단 전광판 영역
+        renderClosedMissions(closedMissions); // 하단 아카이브 영역
+        renderDashboard();
+
+        // 모달창이 열려있을 경우 데이터 실시간 갱신
+        const overlay = document.getElementById('modal-overlay');
+        if (!overlay.classList.contains('hidden')) {
+            const currentTeamName = document.getElementById('modal-title').innerText.replace(' 빙고판', '');
+            const teamIndex = teamsData.findIndex(t => t.name === currentTeamName);
+            if (teamIndex !== -1) openModal(teamIndex, false);
         }
-        teamsData = await response.json();
-        renderDashboard(); // 데이터 받아오면 대시보드 그리기
-    } catch (error) {
-        console.error('데이터를 불러오는데 실패했습니다:', error);
-        alert('서버와 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.');
-    }
+    } catch (e) { console.error('데이터 로드 실패:', e); }
 }
 
-// 2. 대시보드(조 카드) 렌더링
+// 진행 중인 돌발 미션 렌더링 (상단)
+function renderSuddenMissions(missions) {
+    const container = document.getElementById('sudden-missions-container');
+    if (!container) return;
+    container.innerHTML = '';
+    if (missions.length === 0) return;
+
+    let html = `<h2 class="section-title-active">⚡ 현재 진행 중인 타임어택 미션</h2>`;
+    missions.forEach(m => { html += createSuddenMissionCard(m, true); });
+    container.innerHTML = html;
+}
+
+// 종료된 돌발 미션 렌더링 (하단)
+function renderClosedMissions(missions) {
+    const container = document.getElementById('closed-missions-container');
+    if (!container) return;
+    container.innerHTML = '';
+    if (missions.length === 0) return;
+
+    let html = `<h2 class="section-title-closed">📜 종료된 돌발 미션 기록</h2>`;
+    missions.sort((a, b) => new Date(b.closeDateTime) - new Date(a.closeDateTime));
+    missions.forEach(m => { html += createSuddenMissionCard(m, false); });
+    container.innerHTML = html;
+}
+
+// 미션 카드 UI 생성 공통 함수 (코멘트, 성공조 포함)
+function createSuddenMissionCard(m, isActive) {
+    let clearedHtml = '';
+    if (m.clearedTeams && m.clearedTeams.length > 0) {
+        clearedHtml = `<div class="clear-status-public">
+            <span class="clear-badge-public">Clear!</span>
+            <span class="clear-text-public">${m.clearedTeams.join(', ')} 성공! 🎉</span>
+        </div>`;
+    } else {
+        clearedHtml = isActive ? `<div class="not-cleared-public">아직 성공한 조가 없습니다. 서두르세요! 🏃‍♂️</div>` : '';
+    }
+
+    const closeDate = new Date(m.closeDateTime);
+    const timeStr = `${closeDate.getMonth()+1}월 ${closeDate.getDate()}일 ${closeDate.getHours().toString().padStart(2,'0')}:${closeDate.getMinutes().toString().padStart(2,'0')}`;
+
+    const cardClass = isActive ? 'public-sudden-card' : 'public-closed-card';
+    const badgeClass = isActive ? 'time-badge active' : 'time-badge closed';
+    const titleClass = isActive ? 'sudden-card-title' : 'sudden-card-title closed';
+    const badgeText = isActive ? `⏳ ${timeStr} 마감` : `🏁 ${timeStr} 종료`;
+
+    let commentHtml = '';
+    if (m.adminComment && m.adminComment.trim() !== '') {
+        const commentClass = isActive ? 'admin-comment active' : 'admin-comment closed';
+        commentHtml = `<div class="${commentClass}"><strong>💡 운영진 안내:</strong><br>${m.adminComment.replace(/\n/g, '<br>')}</div>`;
+    }
+
+    return `
+        <div class="${cardClass}">
+            <div class="${badgeClass}">${badgeText}</div>
+            <div class="sudden-card-header">
+                <h3 class="${titleClass}">${m.content} <span class="score-badge">+${m.score}점</span></h3>
+            </div>
+            ${commentHtml}
+            ${clearedHtml}
+        </div>`;
+}
+
+// 대시보드 렌더링 (순서 고정)
 function renderDashboard() {
     const dashboard = document.getElementById('dashboard');
-    dashboard.innerHTML = ''; // 초기화
+    if (!dashboard) return;
+    dashboard.innerHTML = '';
 
-    const maxScore = Math.max(...teamsData.map(team => team.totalScore));
+    //  1. 전체 조의 점수를 뽑아내서 내림차순(높은 순)으로 고유 점수 랭킹 만들기
+    const uniqueScores = [...new Set(teamsData.map(t => t.totalScore))]
+        .sort((a, b) => b - a);
 
     teamsData.forEach((team, index) => {
         const card = document.createElement('div');
         card.className = 'team-card';
+        card.onclick = () => openModal(index);
 
-        // 💡 1등 조 하이라이트 클래스 부여
-        if (maxScore > 0 && team.totalScore === maxScore) {
-            card.classList.add('first-place');
+        //  2. 현재 조의 점수가 1, 2등 점수에 해당하는지 검사 (3등 삭제, 딱 2등까지만!)
+        let rankBadgeHtml = '';
+        if (team.totalScore > 0) {
+            if (team.totalScore === uniqueScores[0]) {
+                card.classList.add('first-place');
+                rankBadgeHtml = `<div class="rank-badge rank-1">🥇 1등</div>`;
+            } else if (team.totalScore === uniqueScores[1]) {
+                card.classList.add('second-place');
+                rankBadgeHtml = `<div class="rank-badge rank-2">🥈 2등</div>`;
+            }
+            // 3등도 필요하면
+            else if (team.totalScore === uniqueScores[2]) {
+                  card.classList.add('third-place');
+                  rankBadgeHtml = `<div class="rank-badge rank-3">🥉 3등</div>`;
+            }
         }
 
-        card.onclick = () => openModal(index); // 클릭하면 해당 조의 모달 열기
-
+        // 3. 카드 내부에 뱃지와 데이터 렌더링
         card.innerHTML = `
-            <h3>${team.name}</h3>
-            <div class="stats">
-                <p>🔥 빙고: <strong>${team.bingoCount}줄</strong></p>
-                <p>🚀 진행률: <strong>${team.progressRate}%</strong></p>
-                <p>💯 총점: <strong style="color: #27ae60;">${team.totalScore}점</strong></p>
-            </div>
-            <div class="progress-bar-bg">
-                <div class="progress-bar-fill" style="width: ${team.progressRate}%;"></div>
-            </div>
-        `;
-        dashboard.appendChild(card);
-    });
+                ${rankBadgeHtml}
+                <h3>${team.name}</h3>
+                <div class="stats">
+                    <p>🔥 빙고: <strong>${team.bingoCount}줄</strong></p>
+                    <p>🚀 진행률: <strong>${team.progressRate}%</strong></p>
+                    <p style="margin-bottom: 2px;">💯 총점: <strong style="color: #e74c3c;">${team.totalScore}점</strong></p>
+                    <p class="stats-sub">ㄴ 🎯 빙고: ${team.bingoScore}점 / ⚡ 돌발: ${team.suddenScore}점</p>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" style="width: ${team.progressRate}%;"></div>
+                </div>`;
+            dashboard.appendChild(card);
+        });
 }
 
-// 3. 모달창(5x5 빙고판) 열기
-function openModal(teamIndex) {
+// 모달창 및 기타 유틸리티 (기존 로직 동일)
+function openModal(teamIndex, showOverlay = true) {
     const team = teamsData[teamIndex];
-
     document.getElementById('modal-title').innerText = `${team.name} 빙고판`;
     document.getElementById('modal-bingo-count').innerText = `🔥 빙고: ${team.bingoCount}줄`;
     document.getElementById('modal-progress').innerText = `🚀 진행률: ${team.progressRate}%`;
-    document.getElementById('modal-score').innerText = `💯 총점: ${team.totalScore}점`;
+    document.getElementById('modal-score').innerHTML = `💯 총점: ${team.totalScore}점 <span class="modal-score-sub">(빙고 ${team.bingoScore} / 돌발 ${team.suddenScore})</span>`;
 
     const board = document.getElementById('bingo-board');
     board.innerHTML = '';
 
     team.cells.forEach(cell => {
         const cellDiv = document.createElement('div');
-
-        // 기본 CSS 클래스
         cellDiv.className = 'bingo-cell';
-
-        // 실제 미션 내용을 감싸는 span 태그 (비공개 시 숨기기 위함)
         const contentSpan = document.createElement('span');
         contentSpan.innerText = cell.missionContent;
         cellDiv.appendChild(contentSpan);
 
-        // 상태별 CSS 클래스 추가
         if (cell.completed) {
             cellDiv.classList.add('completed');
-        } else if (cell.missionContent === '?') {
-            cellDiv.classList.add('hidden-mission');
-            // '?' 일 때는 span 내부 텍스트를 지우고 클래스 자체로 '?' 표시
-            contentSpan.innerText = "";
+        } else if (cell.missionContent.includes('🔒')) {
+            cellDiv.classList.add('dark-locked'); // 🔥 인라인 스타일 대신 클래스 부여!
         }
-
         board.appendChild(cellDiv);
     });
 
-    // 모달창 띄우기
-    document.getElementById('modal-overlay').classList.remove('hidden');
+    if (showOverlay) document.getElementById('modal-overlay').classList.remove('hidden');
 }
 
-// 4. 모달창 닫기 (오버레이 클릭 시에도 닫히게)
-function closeModal() {
-    document.getElementById('modal-overlay').classList.add('hidden');
-}
-
-document.getElementById('modal-overlay').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeModal();
-    }
-});
+function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+document.getElementById('modal-overlay').addEventListener('click', function(e) { if (e.target === this) closeModal(); });

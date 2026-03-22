@@ -1,10 +1,7 @@
 package com.ana.bingo2.service;
 
 import com.ana.bingo2.dto.MissionRequestDto;
-import com.ana.bingo2.entity.BoardCell;
-import com.ana.bingo2.entity.Mission;
-import com.ana.bingo2.entity.MissionType;
-import com.ana.bingo2.entity.Team;
+import com.ana.bingo2.entity.*;
 import com.ana.bingo2.repository.BoardCellRepository;
 import com.ana.bingo2.repository.BonusHistoryRepository;
 import com.ana.bingo2.repository.MissionRepository;
@@ -267,10 +264,21 @@ public class BingoService {
     // 돌발 미션 삭제(논리적 삭제)
     @Transactional
     public void deleteSuddenMission(Long missionId) {
-        com.ana.bingo2.entity.Mission mission = missionRepository.findById(missionId)
+        Mission mission = missionRepository.findById(missionId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 미션이 존재하지 않습니다."));
         // DB에서 날리지 않고 비활성화만 시킴!
+        // 🔥 핵심 추가: 이 미션으로 점수를 받아간 모든 조의 지갑에서 점수 압수!
+        List<BonusHistory> histories = bonusHistoryRepository.findByMission(mission);
+        for (BonusHistory bh : histories) {
+            Team t = bh.getTeam();
+            t.setTotalScore(t.getTotalScore() - bh.getScore());
+            teamRepository.save(t);
+        }
+        // 장부에서도 내역 일괄 삭제
+        bonusHistoryRepository.deleteAll(histories);
+
         mission.setActive(false);
+        missionRepository.save(mission);
     }
 
     // 특정 조에 돌발 미션 클리어 처리 및 점수 부여
@@ -296,25 +304,28 @@ public class BingoService {
 
         // 해당 조의 총점에 보너스 점수 합산!
         team.setTotalScore(team.getTotalScore() + mission.getScore());
+        teamRepository.save(team);
     }
 
     // 돌발 미션 점수 취소
     @Transactional
     public void cancelSuddenMissionScore(Long missionId, Long teamId) {
-        com.ana.bingo2.entity.Mission mission = missionRepository.findById(missionId)
+        Mission mission = missionRepository.findById(missionId)
                 .orElseThrow(() -> new IllegalArgumentException("미션이 존재하지 않습니다."));
-        com.ana.bingo2.entity.Team team = teamRepository.findById(teamId)
+        Team team = teamRepository.findById(teamId)
                 .orElseThrow(() -> new IllegalArgumentException("조가 존재하지 않습니다."));
 
         // 장부에서 기록 찾기
-        com.ana.bingo2.entity.BonusHistory history = bonusHistoryRepository.findByTeamAndMission(team, mission)
+        BonusHistory history = bonusHistoryRepository.findByTeamAndMission(team, mission)
                 .orElseThrow(() -> new IllegalArgumentException("해당 조의 클리어 기록이 없습니다."));
 
-        // 1. 장부 기록 삭제
-        bonusHistoryRepository.delete(history);
-
-        // 2. 조의 총점에서 보너스 점수 빼기 (회수)
-        team.setTotalScore(team.getTotalScore() - mission.getScore());
+        if (history != null) {
+            // 조의 총점에서 보너스 점수 빼기 (회수)
+            team.setTotalScore(team.getTotalScore() - history.getScore());
+            teamRepository.save(team);
+            // 기록 삭제
+            bonusHistoryRepository.delete(history);
+        }
     }
 
     // 돌발 미션 즉시 마감

@@ -6,6 +6,15 @@ window.onload = async () => {
     setInterval(fetchAllData, 10000);
 };
 
+function parseSafeDate(dt) {
+    if (!dt) return new Date();
+    if (Array.isArray(dt)) {
+        // Spring Boot가 배열 [연, 월, 일, 시, 분, 초] 로 보낼 때 대응 (JS는 월이 0부터 시작)
+        return new Date(dt[0], dt[1] - 1, dt[2], dt[3] || 0, dt[4] || 0, dt[5] || 0);
+    }
+    return new Date(dt);
+}
+
 async function fetchAllData() {
     try {
         const [teamsRes, suddenRes] = await Promise.all([
@@ -18,10 +27,10 @@ async function fetchAllData() {
         let allSuddenMissions = [];
         if (suddenRes.ok) allSuddenMissions = await suddenRes.json();
 
-        // 💡 현재 시간을 기준으로 진행 중(Active) / 마감(Closed) 미션 분류
+        // parseSafeDate 함수로 진행 중(Active) / 마감(Closed) 미션 분류
         const now = new Date();
-        const activeMissions = allSuddenMissions.filter(m => new Date(m.closeDateTime) > now);
-        const closedMissions = allSuddenMissions.filter(m => new Date(m.closeDateTime) <= now);
+        const activeMissions = allSuddenMissions.filter(m => parseSafeDate(m.closeDateTime) > now);
+        const closedMissions = allSuddenMissions.filter(m => parseSafeDate(m.closeDateTime) <= now);
 
         renderSuddenMissions(activeMissions); // 상단 전광판 영역
         renderClosedMissions(closedMissions); // 하단 아카이브 영역
@@ -36,6 +45,7 @@ async function fetchAllData() {
         }
     } catch (e) { console.error('데이터 로드 실패:', e); }
 }
+
 
 // 진행 중인 돌발 미션 렌더링 (상단)
 function renderSuddenMissions(missions) {
@@ -74,7 +84,7 @@ function createSuddenMissionCard(m, isActive) {
         clearedHtml = isActive ? `<div class="not-cleared-public">아직 성공한 조가 없습니다. 서두르세요! 🏃‍♂️</div>` : '';
     }
 
-    const closeDate = new Date(m.closeDateTime);
+    const closeDate = parseSafeDate(m.closeDateTime);
     const timeStr = `${closeDate.getMonth()+1}월 ${closeDate.getDate()}일 ${closeDate.getHours().toString().padStart(2,'0')}:${closeDate.getMinutes().toString().padStart(2,'0')}`;
 
     const cardClass = isActive ? 'public-sudden-card' : 'public-closed-card';

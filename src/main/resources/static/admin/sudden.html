@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-width=1.0">
+    <title>돌발 미션 관리 - 빙고 이벤트</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="admin-header">
+    <h1>🚨 운영진 관리 모드 🚨</h1>
+    <div class="admin-nav">
+        <a href="dashboard.html">📊 현장 대시보드</a>
+        <a href="mission.html">📝 빙고 미션 관리</a>
+        <a href="sudden.html" class="active">⚡ 돌발 미션 관리</a>
+    </div>
+</div>
+
+<div class="admin-container">
+    <h2 class="section-title">⚡ 신규 돌발 미션(타임어택) 등록</h2>
+    <div class="sudden-form-box">
+        <div class="sudden-form-col">
+            <div class="input-group">
+                <label>미션 내용 (참가자 공개)</label>
+                <input type="text" id="new-content" placeholder="예: 행사장에 숨겨진 보물찾기 1등 조!">
+            </div>
+            <div class="input-group">
+                <label>획득 보너스 점수</label>
+                <input type="number" id="new-score" placeholder="예: 50" value="0">
+            </div>
+        </div>
+        <div class="sudden-form-col">
+            <div class="input-group">
+                <label>오픈 시간 (이 시간부터 참가자에게 보임)</label>
+                <input type="datetime-local" id="new-open">
+            </div>
+            <div class="input-group">
+                <label>마감 시간 (이 시간이 지나면 사라짐)</label>
+                <input type="datetime-local" id="new-close">
+            </div>
+        </div>
+        <div class="sudden-form-col-large">
+            <div class="input-group">
+                <label>운영진 코멘트 (심사 기준 등)</label>
+                <textarea id="new-comment" rows="4" placeholder="예: 진행요원 3명 만장일치 시 인정. 중복 참여 불가."></textarea>
+            </div>
+            <button onclick="addSuddenMission()" class="btn btn-orange btn-full">등록하기 🚀</button>
+        </div>
+    </div>
+
+    <h2 class="section-title">📋 등록된 돌발 미션 목록</h2>
+    <div id="sudden-list-container"></div>
+</div>
+
+<script src="sudden_app.js"></script>
+</body>
+</html>

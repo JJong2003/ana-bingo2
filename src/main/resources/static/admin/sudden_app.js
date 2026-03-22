@@ -57,7 +57,7 @@ async function fetchSuddenMissions() {
                     <tr>
                         <th class="center" style="width: 40px;">ID</th>
                         <th>미션 내용 / 코멘트</th>
-                        <th style="width: 60px;">점수</th>
+                        <th style="width: 80px;">점수</th>
                         <th style="width: 140px;">오픈 시간</th>
                         <th style="width: 140px;">마감 시간</th>
                         <th class="center" style="width: 100px;">관리</th>

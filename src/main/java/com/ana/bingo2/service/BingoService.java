@@ -45,13 +45,15 @@ public class BingoService {
         // 계산을 편하게 하기 위해 boolean 배열로 변환
         boolean[] board = new boolean[25];
         int completedCount = 0;
-        int totalScore = 0;
+
+        // 💡 변수명 변경: 빙고판 내에서 얻은 순수 점수
+        int boardScore = 0;
 
         for (int i = 0; i < 25; i++) {
             board[i] = cells.get(i).isCompleted();
             if (board[i]) {
                 completedCount++;
-                totalScore += cells.get(i).getMission().getScore();
+                boardScore += cells.get(i).getMission().getScore();
             }
         }
 
@@ -62,19 +64,18 @@ public class BingoService {
         // 3) 12줄 빙고 완성 검사
         int bingoCount = 0;
 
-        // 가로 5줄 검사
-        for (int row = 0; row < 5; row++) {
-            if (board[row * 5] && board[row * 5 + 1] && board[row * 5 + 2] && board[row * 5 + 3] && board[row * 5 + 4]) {
+        // 가로/세로 5줄 검사
+        for (int i = 0; i < 5; i++) {
+            // 가로
+            if (board[i * 5] && board[i * 5 + 1] && board[i * 5 + 2] && board[i * 5 + 3] && board[i * 5 + 4]) {
+                bingoCount++;
+            }
+            //세로
+            if (board[i] && board[i + 5] && board[i + 10] && board[i + 15] && board[i + 20]) {
                 bingoCount++;
             }
         }
 
-        // 세로 5줄 검사
-        for (int col = 0; col < 5; col++) {
-            if (board[col] && board[col + 5] && board[col + 10] && board[col + 15] && board[col + 20]) {
-                bingoCount++;
-            }
-        }
 
         // 대각선 2줄 검사
         if (board[0] && board[6] && board[12] && board[18] && board[24]) {
@@ -87,18 +88,20 @@ public class BingoService {
         // 4) 계산된 빙고 줄 개수 업데이트
         team.setBingoCount(bingoCount);
 
-        // @Transactional이 걸려있어서 save()를 명시적으로 안 해도 함수가 끝날 때 DB에 자동 반영됨 (Dirty Checking)
-        // 💡 보너스 점수 계산 (1빙고 20점, 3빙고 추가 30점)
+        // 5) 빙고 보너스 점수 계산 (1빙고 20점, 3빙고 추가 30점)
         int bonusScore = 0;
-        if (bingoCount >= 1) {
-            bonusScore += 20;
-        }
-        if (bingoCount >= 3) {
-            bonusScore += 30; // 3빙고 달성 시 총 50점 보너스
+        if (bingoCount >= 1) {bonusScore += 20;}
+        if (bingoCount >= 3) {bonusScore += 30;}
+
+        // 6) 장부에서 돌발 미션 점수 총합 긁어오기
+        int suddenScore = 0;
+        if (bonusHistoryRepository != null) {
+            suddenScore = bonusHistoryRepository.findByTeam(team).stream()
+                    .mapToInt(com.ana.bingo2.entity.BonusHistory::getScore).sum();
         }
 
-        // 💡 총점 업데이트 후 저장
-        team.setTotalScore(totalScore + bonusScore);
+        // 💡 최종 총점 업데이트: 빙고판 칸 점수 + 빙고 줄 보너스 + 돌발 미션 점수
+        team.setTotalScore(boardScore + bonusScore + suddenScore);
     }
 
     // 조(Team) 동적 생성 로직 (원하는 개수만큼 이어서 생성)
@@ -229,8 +232,8 @@ public class BingoService {
 
     // 돌발 미션 수정
     @Transactional
-    public void updateSuddenMission(Long missionId, com.ana.bingo2.dto.MissionRequestDto dto) {
-        com.ana.bingo2.entity.Mission mission = missionRepository.findById(missionId)
+    public void updateSuddenMission(Long missionId, MissionRequestDto dto) {
+        Mission mission = missionRepository.findById(missionId)
                 .orElseThrow(() -> new IllegalArgumentException("해당 미션이 존재하지 않습니다."));
 
         int oldScore = mission.getScore();
@@ -241,14 +244,14 @@ public class BingoService {
             int scoreDiff = newScore - oldScore; // 차액 계산 (예: 50 -> 30으로 깎으면 -20)
 
             // 장부(BonusHistory)에서 이 미션을 클리어한 기록들을 싹 다 가져옴
-            List<com.ana.bingo2.entity.BonusHistory> histories = bonusHistoryRepository.findByMission(mission);
+            List<BonusHistory> histories = bonusHistoryRepository.findByMission(mission);
 
-            for (com.ana.bingo2.entity.BonusHistory history : histories) {
+            for (BonusHistory history : histories) {
                 // 1. 장부의 획득 점수 기록 수정
                 history.setScore(newScore);
 
                 // 2. 해당 조의 총점 수정 (차액만큼 더하거나 뺌)
-                com.ana.bingo2.entity.Team team = history.getTeam();
+                Team team = history.getTeam();
                 team.setTotalScore(team.getTotalScore() + scoreDiff);
             }
         }

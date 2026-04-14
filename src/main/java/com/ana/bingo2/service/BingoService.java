@@ -88,10 +88,8 @@ public class BingoService {
         // 4) 계산된 빙고 줄 개수 업데이트
         team.setBingoCount(bingoCount);
 
-        // 5) 빙고 보너스 점수 계산 (1빙고 20점, 3빙고 추가 30점)
-        int bonusScore = 0;
-        if (bingoCount >= 1) {bonusScore += 20;}
-        if (bingoCount >= 3) {bonusScore += 30;}
+        // 5) 빙고 보너스 점수 계산 (1빙고 당 20점)
+        int bonusScore = bingoCount * 20;
 
         // 6) 장부에서 돌발 미션 점수 총합 긁어오기
         int suddenScore = 0;
